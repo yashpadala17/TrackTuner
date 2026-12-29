@@ -117,8 +117,8 @@ router.post('/report-delay', async (req, res) => {
       for (const student of studentsOnRoute) {
         await db.run(`
           INSERT INTO notifications (id, recipientId, type, title, message)
-          VALUES (?, ?, 'warning', 'Bus Delayed', 'Your bus is delayed by ~${delayText}. ${reason || ''}')
-        `, ['notif_' + Date.now() + Math.random(), student.userId]);
+          VALUES (?, ?, 'warning', 'Bus Delayed', ?)
+        `, ['notif_' + Date.now() + Math.random(), student.userId, `Your bus is delayed by ~${delayText}. ${reason || ''}`.trim()]);
       }
     }
 
@@ -143,8 +143,8 @@ router.post('/report-problem', async (req, res) => {
       for (const admin of admins) {
         await db.run(`
           INSERT INTO notifications (id, recipientId, type, title, message)
-          VALUES (?, ?, 'danger', 'Bus Emergency / Breakdown Alert', 'Driver reported breakdown (${problemType || 'Issue'}): ${notes || 'Immediate assistance required.'}')
-        `, ['notif_' + Date.now() + Math.random(), admin.userId]);
+          VALUES (?, ?, 'danger', 'Bus Emergency / Breakdown Alert', ?)
+        `, ['notif_' + Date.now() + Math.random(), admin.userId, `Driver reported breakdown (${problemType || 'Issue'}): ${notes || 'Immediate assistance required.'}`]);
       }
     }
 
@@ -166,8 +166,8 @@ router.post('/driver-change', async (req, res) => {
     for (const admin of admins) {
       await db.run(`
         INSERT INTO notifications (id, recipientId, type, title, message)
-        VALUES (?, ?, 'warning', 'Driver Replacement Requested', 'Driver ID ${driver ? driver.driverId : ''} requested replacement shift. Reason: ${reason || 'N/A'}')
-      `, ['notif_' + Date.now() + Math.random(), admin.userId]);
+        VALUES (?, ?, 'warning', 'Driver Replacement Requested', ?)
+      `, ['notif_' + Date.now() + Math.random(), admin.userId, `Driver ID ${driver ? driver.driverId : ''} requested replacement shift. Reason: ${reason || 'N/A'}`]);
     }
 
     res.json({ message: 'Driver change request sent to Admin dispatch' });
