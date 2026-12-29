@@ -1,9 +1,9 @@
 services:
   - type: web
-    name: tracktuner-api
+    name: tracktuner
     runtime: node
-    rootDir: server
-    buildCommand: npm install
+    plan: free
+    buildCommand: npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
@@ -11,17 +11,41 @@ services:
         value: production
       - key: JWT_SECRET
         generateValue: true
+      - key: DATABASE_PATH
+        value: ./tracktuner.db
+      # Optional: only needed if a separate frontend domain calls this API
       - key: ALLOWED_ORIGIN
         sync: false
-      - key: DATABASE_PATH
-        value: /var/data/tracktuner.db
+      # Optional: provisions the first admin account on startup (no password stored in code)
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PHONE
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # Optional: Firebase Web SDK build-time config for client/
+      - key: VITE_FIREBASE_API_KEY
+        sync: false
+      - key: VITE_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: VITE_FIREBASE_PROJECT_ID
+        sync: false
+      - key: VITE_GOOGLE_MAPS_API_KEY
+        sync: false
+      # Optional: Firebase Admin SDK server-side token verification
       - key: FIREBASE_PROJECT_ID
         sync: false
       - key: FIREBASE_CLIENT_EMAIL
         sync: false
       - key: FIREBASE_PRIVATE_KEY
         sync: false
-    disk:
-      name: tracktuner-data
-      mountPath: /var/data
-      sizeGB: 1
+    # Persistent SQLite storage (requires Render paid `starter` plan or higher):
+    # 1. Change `plan: free` above to `plan: starter`.
+    # 2. Change `DATABASE_PATH` above to `/var/data/tracktuner.db`.
+    # 3. Uncomment the block below:
+    # disk:
+    #   name: tracktuner-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

@@ -1,48 +1,52 @@
 # TrackTuner
 
-KG Reddy College Bus Tracking Platform (`client/` React + Vite frontend, `server/` Node.js + Express + SQLite backend).
+KG Reddy College Bus Tracking Platform — single unified web app (`client/` React + Vite frontend served directly by `server/` Node.js + Express + SQLite backend).
 
-## Local Setup
+## Local Development
 
 1. **Backend (`server/`)**
    - Copy `server/.env.example` to `server/.env` and set a strong `JWT_SECRET` (plus Firebase Admin variables if using Firebase token verification).
-   - Install & run:
+   - Run:
      ```bash
-     cd server
-     npm install
+     npm run install:server
      npm start
      ```
-   - Create an admin account (credentials via env vars or CLI args):
+   - Create an admin account:
      ```bash
-     node scripts/createAdmin.js "Admin Name" "admin@example.com" "+91 0000000000" "StrongPassword"
+     npm run create-admin -- "Admin Name" "admin@example.com" "+91 0000000000" "StrongPassword"
      ```
 
 2. **Frontend (`client/`)**
-   - Copy `client/.env.example` to `client/.env` and fill in your Firebase and Google Maps keys (leave `VITE_API_URL` unset locally to use Vite's `/api` proxy to `http://localhost:5000`).
-   - Install & run:
+   - Copy `client/.env.example` to `client/.env` and fill in your Firebase keys (leave `VITE_API_URL` unset locally so Vite proxies `/api` to `http://localhost:5000`).
+   - Run:
      ```bash
-     cd client
-     npm install
-     npm run dev
+     npm run install:client
+     npm --prefix client run dev
      ```
 
-## Deployment
+## One-Service Deployment on Render (Recommended)
 
-### Backend on Render
-- Use the included `render.yaml` Blueprint (or create a Web Service with Root Directory `server`, Build Command `npm install`, Start Command `npm start`, Health Check Path `/api/health`).
-- Note: Render persistent disks require a paid instance plan. Set `DATABASE_PATH=/var/data/tracktuner.db` when a disk is attached so SQLite data survives restarts.
-- Set environment variables:
-  - `NODE_ENV=production`
-  - `JWT_SECRET` (strong random string)
-  - `ALLOWED_ORIGIN` (your Vercel frontend URL, e.g. `https://tracktuner.vercel.app`)
-  - `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` (or `FIREBASE_SERVICE_ACCOUNT_JSON`)
+Both the React frontend and Express API deploy together under **one public Render URL**, so all `/api/*` requests use the same domain with zero CORS issues.
 
-### Frontend on Vercel
-- Import this GitHub repository in Vercel.
-- Set **Root Directory** to `client`.
-- Build Command: `npm run build` | Output Directory: `dist`. (`client/vercel.json` handles SPA routing.)
-- Set environment variables:
-  - `VITE_API_URL` (your Render backend URL, e.g. `https://tracktuner-api.onrender.com/api`)
-  - `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`
-  - `VITE_GOOGLE_MAPS_API_KEY`
-- Add your Vercel domain to **Firebase Console → Authentication → Settings → Authorized domains**.
+1. In Render, click **New → Blueprint** and select `yashpadala17/TrackTuner`.
+2. Render automatically reads `render.yaml`:
+   - **Build Command:** `npm run build` (installs server deps, client deps including dev deps for Vite, and builds `client/dist`)
+   - **Start Command:** `npm start` (starts Express serving both `/api/*` and `client/dist`)
+   - **Health Check Path:** `/api/health`
+   - `JWT_SECRET` is auto-generated securely by Render.
+3. Fill in the optional environment variables in Render when prompted:
+   - **Admin bootstrap (recommended on Free tier where Shell isn't available):** `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PHONE`, `ADMIN_PASSWORD`
+   - **Firebase Web SDK (for frontend login/register):** `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`
+   - **Firebase Admin SDK (for server-side ID token verification):** `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
+   - **Google Maps (optional):** `VITE_GOOGLE_MAPS_API_KEY`
+4. After deployment finishes, add your live `https://<your-app>.onrender.com` domain to **Firebase Console → Authentication → Settings → Authorized domains**.
+
+## Database Persistence (SQLite)
+
+- **Render Free Plan (default in `render.yaml`):** Uses ephemeral disk storage. All data works while running, but **`tracktuner.db` resets whenever the service restarts, redeploys, or spins down** (if `ADMIN_EMAIL`/`ADMIN_PASSWORD` are set, the admin account is automatically re-created on boot).
+- **Render Paid Persistent Storage (`starter` plan+):** Switch `plan: free` to `plan: starter`, set `DATABASE_PATH=/var/data/tracktuner.db`, and uncomment the `disk:` block in `render.yaml`. SQLite data then persists across restarts and redeploys.
+- **Long-term production scale:** Migrate `server/db.js` from SQLite to a managed PostgreSQL database (e.g., Render Postgres, Supabase, or Neon).
+
+## Split Deployment Alternative (Vercel + Render)
+
+`client/vercel.json` is kept in the repository if you ever want to host `client/` separately on Vercel (set `VITE_API_URL` on Vercel and `ALLOWED_ORIGIN` on Render).

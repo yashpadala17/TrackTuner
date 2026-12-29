@@ -1,0 +1,16 @@
+{
+  "name": "tracktuner",
+  "private": true,
+  "version": "1.0.0",
+  "description": "TrackTuner - KG Reddy College Bus Tracking Platform (unified frontend + backend)",
+  "scripts": {
+    "install:server": "npm install --prefix server",
+    "install:client": "npm install --prefix client --include=dev",
+    "build": "npm run install:server && npm run install:client && npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "create-admin": "node server/scripts/createAdmin.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

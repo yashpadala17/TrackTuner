@@ -34,13 +34,15 @@ export function AuthProvider({ children }) {
       let firebaseUid = null;
       let idToken = null;
 
-      try {
-        const userCredential = await signInWithEmailAndPassword(auth, credentials.emailOrPhone, credentials.password);
-        firebaseUid = userCredential.user.uid;
-        idToken = await userCredential.user.getIdToken();
-      } catch (fbErr) {
-        console.warn('Firebase Web SDK auth notice:', fbErr.message);
-        // Fallback to backend authentication if Firebase SDK isn't linked to live project yet
+      if (auth) {
+        try {
+          const userCredential = await signInWithEmailAndPassword(auth, credentials.emailOrPhone, credentials.password);
+          firebaseUid = userCredential.user.uid;
+          idToken = await userCredential.user.getIdToken();
+        } catch (fbErr) {
+          console.warn('Firebase Web SDK auth notice:', fbErr.message);
+          // Fallback to backend authentication if Firebase SDK isn't linked to live project yet
+        }
       }
 
       // 2. Exchange token/credentials with Backend API & verify role & status
@@ -66,12 +68,14 @@ export function AuthProvider({ children }) {
       let firebaseUid = null;
       let idToken = null;
 
-      try {
-        const userCredential = await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
-        firebaseUid = userCredential.user.uid;
-        idToken = await userCredential.user.getIdToken();
-      } catch (fbErr) {
-        console.warn('Firebase registration notice:', fbErr.message);
+      if (auth) {
+        try {
+          const userCredential = await createUserWithEmailAndPassword(auth, studentData.email, studentData.password);
+          firebaseUid = userCredential.user.uid;
+          idToken = await userCredential.user.getIdToken();
+        } catch (fbErr) {
+          console.warn('Firebase registration notice:', fbErr.message);
+        }
       }
 
       // 2. Register Profile on Backend
@@ -90,6 +94,11 @@ export function AuthProvider({ children }) {
 
   const resetPassword = async (email) => {
     setError(null);
+    if (!auth) {
+      const msg = 'Password reset requires Firebase Auth configuration. Please contact the Transport Office.';
+      setError(msg);
+      throw new Error(msg);
+    }
     try {
       await sendPasswordResetEmail(auth, email);
       return { success: true, message: 'Password reset link sent to registered email address.' };
@@ -100,10 +109,12 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    try {
-      await signOut(auth);
-    } catch (e) {
-      // Ignore sign out errors
+    if (auth) {
+      try {
+        await signOut(auth);
+      } catch (e) {
+        // Ignore sign out errors
+      }
     }
     localStorage.removeItem('tracktuner_token');
     setUser(null);
