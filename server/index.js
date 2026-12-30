@@ -27,8 +27,10 @@ app.set('trust proxy', 1);
 // Configure CORS (always allows same-origin requests, Render external URL, and configured ALLOWED_ORIGIN)
 const defaultDevOrigins = [
   'http://localhost:3000',
+  'http://localhost:3001',
   'http://localhost:5173',
   'http://127.0.0.1:3000',
+  'http://127.0.0.1:3001',
   'http://127.0.0.1:5173'
 ];
 const envOrigins = [
