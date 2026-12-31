@@ -3,6 +3,11 @@
   "private": true,
   "version": "1.0.0",
   "description": "TrackTuner - KG Reddy College Bus Tracking Platform (unified frontend + backend)",
+  "homepage": "https://tracktuner-production.up.railway.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yashpadala17/TrackTuner.git"
+  },
   "scripts": {
     "install:server": "npm install --prefix server",
     "install:client": "npm install --prefix client --include=dev",

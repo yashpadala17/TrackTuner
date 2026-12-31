@@ -2,7 +2,8 @@
 
 **KG Reddy College of Engineering & Technology — Campus Bus Tracking & Transportation Portal**
 
-**Live App:** [https://tracktuner-production.up.railway.app](https://tracktuner-production.up.railway.app)
+**Live App:** [https://tracktuner-production.up.railway.app](https://tracktuner-production.up.railway.app)  
+**GitHub Repository:** [https://github.com/yashpadala17/TrackTuner](https://github.com/yashpadala17/TrackTuner)
 
 TrackTuner is a full-stack web platform combining a **React + Vite** frontend and a **Node.js + Express + SQLite** backend deployed together under a single public domain.
 
